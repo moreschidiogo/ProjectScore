@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectScore Manager - Portfólio</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        /* --- TEMA MODERNO CLEAN (2024/2025) --- */
+        :root {
+            --bg-body: #F3F4F6;        
+            --bg-card: #FFFFFF;        
+            --text-main: #111827;        
+            --text-secondary: #6B7280;
+            --border-light: #E5E7EB;    
+            
+            --primary: #4f46e5;       /* Indigo (Genérico e Moderno) */
+            --primary-hover: #4338ca;
+            --accent: #6366f1;
+
+            --success: #10b981;        
+            --danger: #ef4444;        
+            --warning: #f59e0b;        
+            
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-body); 
+            color: var(--text-main);
+            padding-top: 80px; 
+            padding-bottom: 60px;
+        }
+        
+        a { text-decoration: none; color: inherit; transition: 0.2s; }
+        ul { list-style: none; }
+        
+        /* --- HEADER --- */
+        header { 
+            background-color: var(--bg-card); 
+            height: 70px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--border-light);
+            position: fixed; 
+            top: 0; left: 0; width: 100%; 
+            z-index: 900; 
+            box-shadow: var(--shadow-sm);
+        }
+
+        header .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 0 24px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            width: 100%;
+        }
+        
+        /* LOGO GENÉRICO */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 20px;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+        .logo-icon {
+            font-size: 24px;
+        }
+
+        .main-nav ul { display: flex; gap: 32px; }
+        .main-nav a { 
+            color: var(--text-secondary); 
+            font-weight: 500; 
+            font-size: 14px; 
+            display: flex; 
+            align-items: center; 
+            gap: 6px;
+        }
+        .main-nav a:hover, .main-nav a.active { color: var(--primary); }
+        .main-nav a i { font-size: 11px; opacity: 0.7; }
+
+        .header-actions { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            margin-left: 40px; 
+        }
+        
+        .project-search-wrapper { position: relative; width: 280px; }
+        .project-search-input { 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            border: 1px solid var(--border-light); 
+            padding: 10px 16px 10px 40px; 
+            border-radius: 8px; 
+            font-size: 13px; 
+            width: 100%; 
+            transition: all 0.2s;
+        }
+        .project-search-input:focus { 
+            outline: none; 
+            border-color: var(--primary); 
+            background: white; 
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); /* Ajustado para Indigo */
+        }
+        .project-search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 13px; pointer-events: none; }
+        .project-dropdown-arrow { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 11px; cursor: pointer; }
+        
+        .custom-dropdown-list { 
+            position: absolute; top: 110%; left: 0; width: 100%; 
+            background-color: white; border: 1px solid var(--border-light); 
+            border-radius: 8px; box-shadow: var(--shadow-lg); 
+            max-height: 300px; overflow-y: auto; z-index: 1000; display: none; 
+        }
+        .custom-dropdown-list.show { display: block; }
+        .dropdown-item { padding: 10px 15px; font-size: 13px; color: var(--text-main); border-bottom: 1px solid var(--bg-body); cursor: pointer; }
+        .dropdown-item:hover { background-color: var(--bg-body); color: var(--primary); }
+
+        button { font-family: 'Inter', sans-serif; letter-spacing: 0.3px; }
+        .btn-new-project, .btn-login-nav { 
+            background-color: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 9px 16px; 
+            border-radius: 6px; 
+            font-weight: 500; 
+            font-size: 13px; 
+            cursor: pointer; 
+            transition: 0.2s; 
+            display: flex; align-items: center; gap: 8px; 
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-new-project:hover, .btn-login-nav:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+        
+        .btn-delete-project { 
+            background-color: white; 
+            color: var(--text-secondary); 
+            border: 1px solid var(--border-light); 
+            padding: 9px 12px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            transition: 0.2s; 
+        }
+        .btn-delete-project:hover { background-color: #fee2e2; color: var(--danger); border-color: #fecaca; }
+
+        .user-info-container { display: flex; align-items: center; gap: 12px; background: white; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border-light); }
+        .user-email-span { font-size: 12px; font-weight: 600; color: var(--text-main); }
+        .btn-logout-nav { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; transition: 0.2s; }
+        .btn-logout-nav:hover { color: var(--danger); }
+
+        .btn-header-action {
+            background: #f3f4f6;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-header-action:hover { background: #e5e7eb; color: var(--primary); }
+        
+        .btn-header-action.notes { color: #8b5cf6; background: #f5f3ff; } 
+        .btn-header-action.notes:hover { background: #ede9fe; color: #7c3aed; }
+        
+        .btn-header-action.pdf { color: #dc2626; background: #fef2f2; } 
+        .btn-header-action.pdf:hover { background: #fee2e2; color: #b91c1c; }
+
+        /* --- CARROUSEL --- */
+        .home-carousel-section { 
+            background: var(--bg-body); 
+            padding: 40px 0; 
+            display: flex; 
+            justify-content: center; 
+        }
+        .slider-viewport { 
+            width: 1200px; height: 500px; 
+            position: relative; 
+            border-radius: 24px; 
+            box-shadow: var(--shadow-lg); 
+            background: white;
+            overflow: hidden;
+        }
+        .slider-wrapper { display: flex; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+        .slide-item { 
+            min-width: 100%; height: 100%; 
+            background-color: white; 
+            display: flex; flex-direction: column; justify-content: center; 
+            padding: 80px; 
+            position: relative; 
+        }
+        .nav-btn { 
+            position: absolute; top: 50%; transform: translateY(-50%); 
+            background-color: white; 
+            color: var(--text-main); 
+            border: 1px solid var(--border-light);
+            width: 48px; height: 48px; 
+            border-radius: 50%; 
+            cursor: pointer; z-index: 20; 
+            font-size: 16px; 
+            box-shadow: var(--shadow-md);
+            transition: all 0.2s; 
+            display: flex; align-items: center; justify-content: center; 
+        }
+        .nav-btn:hover { background-color: var(--primary); color: white; border-color: var(--primary); }
+        .nav-btn.prev { left: 24px; }
+        .nav-btn.next { right: 24px; }
+        .slide-item h1 { 
+            color: var(--text-main); 
+            font-family: 'Montserrat', sans-serif; 
+            font-weight: 800; 
+            font-size: 48px; 
+            margin-bottom: 24px; 
+            letter-spacing: -0.03em; 
+        }
+        .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+        .custom-list li { 
+            display: flex; align-items: center; 
+            font-size: 18px; 
+            color: var(--text-secondary); 
+            margin-bottom: 20px; 
+            padding-bottom: 10px; 
+            border-bottom: 1px solid var(--border-light); 
+        }
+        .custom-list i { color: var(--primary); font-size: 18px; margin-right: 16px; }
+        .progress-container { width: 100%; background-color: #e5e7eb; height: 8px; border-radius: 4px; margin-bottom: 30px; overflow: hidden; }
+        .progress-bar { height: 100%; background-color: var(--primary); border-radius: 4px; }
+        .visual-box { 
+            background: white; 
+            border-radius: 24px; 
+            height: 350px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+            gap: 25px; 
+            position: relative;
+            overflow: hidden;
+        }
+        .visual-icon { font-size: 54px; color: var(--primary); opacity: 1; margin: 0; }
+        .visual-text-group { display: flex; flex-direction: row; align-items: baseline; gap: 8px; }
+        .visual-percent-inline { font-family: 'Montserrat', sans-serif; font-size: 26px; font-weight: 800; color: var(--primary); }
+        .visual-label-inline { font-weight: 600; color: var(--text-main); font-size: 18px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .visual-box::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--primary); opacity: 0.8; }
+
+        /* --- AVALIAÇÃO --- */
+        .evaluation-container { padding: 40px 24px; display: flex; flex-direction: column; gap: 24px; max-width: 1400px; margin: 0 auto; }
+        .project-header-info {
+            background: white; padding: 20px 30px; border-radius: 12px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light);
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;
+        }
+        .header-data-group { display: flex; flex-wrap: wrap; gap: 30px; align-items: center; }
+        .header-item { display: flex; flex-direction: column; gap: 4px; }
+        .header-label { font-size: 10px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+        .header-value { font-size: 14px; font-weight: 600; color: var(--text-main); }
+        .header-buttons-container { display: flex; gap: 10px; }
+        .evaluation-content-row { display: flex; gap: 24px; width: 100%; align-items: flex-start; }
+        .table-wrapper { flex: 2; background: white; border-radius: 12px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background-color: #f9fafb; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; font-size: 11px; padding: 16px; border-bottom: 1px solid var(--border-light); text-align: center; letter-spacing: 0.05em; }
+        th:first-child { text-align: left; }
+        td { padding: 14px 16px; border-bottom: 1px solid #f3f4f6; text-align: center; color: var(--text-main); }
+        td:first-child, td:nth-child(2) { text-align: left; }
+        td[contenteditable="true"] { cursor: text; transition: all 0.2s; border-radius: 4px; }
+        td[contenteditable="true"]:hover { background-color: #f9fafb; }
+        td[contenteditable="true"]:focus { outline: 2px solid var(--primary); background-color: white; z-index: 10; position: relative; }
+        .cell-locked { background-color: #f9fafb !important; color: #9ca3af; cursor: default !important; }
+        .category-col { background-color: white; font-weight: 700; color: var(--text-main); border-right: 1px solid var(--border-light); vertical-align: middle; font-size: 11px; text-transform: uppercase; width: 90px; }
+        .row-subtotal { background-color: #f9fafb; font-weight: 600; color: var(--text-main); }
+        .text-green { color: var(--success); font-weight: 600; }
+        .text-red { color: var(--danger); font-weight: 600; }
+        .time-select { border: 1px solid var(--border-light); border-radius: 6px; padding: 4px 8px; font-size: 12px; color: var(--text-main); background-color: white; cursor: pointer; }
+        .row-controls { float: right; opacity: 0; transition: opacity 0.2s; margin-left: 10px; }
+        tr:hover .row-controls { opacity: 1; }
+        .mini-btn { border: none; border-radius: 4px; width: 22px; height: 22px; font-size: 12px; cursor: pointer; margin-left: 4px; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-add-mini { background: #d1fae5; color: var(--success); }
+        .btn-del-mini { background: #fee2e2; color: var(--danger); }
+        .btn-cal-mini { background: #e0f2fe; color: #0ea5e9; position: relative; }
+
+        .charts-column { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+        .summary-row { display: flex; gap: 16px; }
+        .score-card, .chart-item { background: white; border-radius: 12px; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .score-card { flex: 1; }
+        .chart-title { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .chart-value { font-size: 28px; font-weight: 700; color: var(--text-main); margin-top: 8px; }
+        .chart-canvas-container { width: 100px; height: 100px; position: relative; }
+        .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        .traffic-light-card { background: white; border-radius: 12px; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-width: 60px; }
+        .light { width: 24px; height: 24px; border-radius: 50%; background: #e5e7eb; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0.5; }
+        .light.red.active { background: var(--danger); opacity: 1; box-shadow: 0 0 12px rgba(239, 68, 68, 0.6); transform: scale(1.15); }
+        .light.yellow.active { background: var(--warning); opacity: 1; box-shadow: 0 0 12px rgba(245, 158, 11, 0.6); transform: scale(1.15); }
+        .light.green.active { background: var(--success); opacity: 1; box-shadow: 0 0 12px rgba(16, 185, 129, 0.6); transform: scale(1.15); }
+
+        /* MODAIS */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(2px); z-index: 1000; display: none; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 32px; border-radius: 16px; width: 480px; box-shadow: var(--shadow-lg); position: relative; }
+        .modal-header h2 { color: var(--text-main); font-size: 20px; margin-bottom: 24px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; letter-spacing: 0.5px; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 14px; background: var(--bg-body); }
+        .form-group input:focus { outline: none; border-color: var(--primary); background: white; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+        .btn-cancel { background: white; border: 1px solid var(--border-light); color: var(--text-main); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+        .btn-create, .btn-login { background: var(--primary); color: white; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-weight: 500; box-shadow: var(--shadow-sm); }
+        .close-modal { position: absolute; top: 20px; right: 20px; cursor: pointer; color: var(--text-secondary); font-size: 20px; }
+        .hidden { display: none; }
+        .forgot-link { font-size: 12px; color: var(--primary); cursor: pointer; margin-top: 8px; display: inline-block; font-weight: 500; }
+
+        /* MODAL NOTAS */
+        .notes-area { width: 100%; height: 150px; padding: 12px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 14px; resize: vertical; font-family: 'Inter', sans-serif; background-color: #fafafa; }
+        .notes-area:focus { outline: 2px solid var(--primary); background: white; }
+        .file-upload-wrapper { margin-top: 15px; border: 2px dashed var(--border-light); padding: 15px; border-radius: 8px; text-align: center; background: #f9fafb; }
+        .attachments-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; margin-top: 15px; }
+        .attachment-item { position: relative; width: 100%; height: 80px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-light); }
+        .attachment-item img { width: 100%; height: 100%; object-fit: cover; }
+        .btn-remove-attachment { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        /* Footer */
+        .dev-signature { position: fixed; bottom: 20px; left: 24px; background: white; padding: 8px 16px; border-radius: 50px; box-shadow: var(--shadow-md); border: 1px solid var(--border-light); display: flex; align-items: center; gap: 10px; z-index: 100; opacity: 0.8; transition: 0.3s; }
+        .dev-signature:hover { opacity: 1; }
+        .dev-label { font-size: 10px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+        .dev-logo-text { font-family: monospace; font-size: 16px; font-weight: 700; color: var(--primary); }
+
+        /* REGRAS */
+        .rules-grid { display: grid; grid-template-columns: 1fr; gap: 16px; max-height: 70vh; overflow-y: auto; padding-right: 10px; }
+        .rule-item { background: #f9fafb; border: 1px solid var(--border-light); padding: 16px; border-radius: 8px; position: relative; transition: all 0.2s; cursor: help; }
+        .rule-item:hover { background: white; border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateX(5px); }
+        .rule-header { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--primary); margin-bottom: 8px; font-size: 14px; }
+        .rule-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+        .rule-preview-popup { display: none; position: absolute; left: 105%; top: 50%; transform: translateY(-50%); width: 280px; background: white; padding: 8px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border: 2px solid var(--primary); z-index: 2000; }
+        .rule-preview-popup img { width: 100%; height: auto; border-radius: 4px; display: block; }
+        .rule-preview-popup::after { content: ''; position: absolute; top: 50%; right: 100%; margin-top: -8px; border-width: 8px; border-style: solid; border-color: transparent var(--primary) transparent transparent; }
+        .rule-item:hover .rule-preview-popup { display: block; animation: fadeIn 0.3s ease; }
+
+        .raci-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; border: 1px solid var(--border-light); }
+        .raci-table th { background-color: #f3f4f6; color: var(--text-main); font-weight: 700; padding: 8px; border: 1px solid var(--border-light); text-align: center; }
+        .raci-table th:first-child { text-align: left; width: 35%; }
+        .raci-table td { border: 1px solid var(--border-light); padding: 6px; text-align: center; color: var(--text-secondary); }
+        .raci-table td:first-child { text-align: left; color: var(--text-main); font-weight: 500; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-50%) translateX(-10px); } to { opacity: 1; transform: translateY(-50%) translateX(0); } }
+
+        @media (max-width: 1200px) {
+            .container { flex-direction: column; }
+            .evaluation-content-row { flex-direction: column; }
+            .charts-column { width: 100%; flex-direction: row; flex-wrap: wrap; }
+            .score-card { min-width: 200px; }
+            .header-data-group { gap: 15px; }
+            .rule-preview-popup { left: 50%; top: 100%; transform: translateX(-50%); margin-top: 10px; width: 90%; }
+            .rule-preview-popup::after { top: auto; bottom: 100%; right: 50%; margin-right: -8px; border-color: transparent transparent var(--primary) transparent; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="logo-container">
+                <i class="fas fa-chart-line logo-icon"></i>
+                ProjectScore
+            </div>
+
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#" onclick="switchView('home');"></a></li>
+                    <li><a href="#" onclick="jumpToSlide(0)">Planejamento</a></li>
+                    <li><a href="#" onclick="jumpToSlide(1)">Desenvolvimento</a></li>
+                    <li><a href="#" onclick="jumpToSlide(2)">Entrega</a></li>
+                    <li><a href="#" onclick="jumpToSlide(3)">Gestão</a></li>
+                    <li><a href="#" onclick="switchView('evaluation')" id="menu-evaluation" class="active"><i class="fas fa-table"></i> Avaliação</a></li>
+                    <li><a href="#" onclick="openRulesModal()"><i class="fas fa-book-open"></i> Regras</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <div class="project-search-wrapper">
+                    <i class="fas fa-search project-search-icon"></i>
+                    <input type="text" class="project-search-input" id="projectSelector" placeholder="Buscar projeto..." onkeyup="filterProjects(this.value)" onclick="toggleDropdown()" autocomplete="off">
+                    <i class="fas fa-chevron-down project-dropdown-arrow" onclick="toggleDropdown()"></i>
+                    <div id="customProjectList" class="custom-dropdown-list"></div>
+                </div>
+
+                <button class="btn-new-project" onclick="attemptCreateProject()"><i class="fas fa-plus"></i> Novo</button>
+                <button class="btn-delete-project" onclick="attemptDeleteProject()" title="Excluir Projeto"><i class="fas fa-trash-alt"></i></button>
+
+                <div id="auth-ui-container">
+                    <button id="headerBtnLogin" class="btn-login-nav" onclick="openLoginModalExplicit()">Login</button>
+                    <div id="headerUserInfo" class="user-info-container hidden">
+                        <span class="user-email-span" id="headerUserEmail"></span>
+                        <button class="btn-logout-nav" onclick="performLogout()"><i class="fas fa-sign-out-alt"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div id="newProjectModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('newProjectModal')">&times;</span>
+            <div class="modal-header"><h2>Criar Novo Projeto</h2></div>
+            <div class="modal-body">
+                <div class="form-group"><label>NOME DO PROJETO *</label><input type="text" id="newProjName" placeholder="Ex: App Logística 2.0"></div>
+                <div class="form-group"><label>GERENTE *</label><input type="text" id="newProjManager" placeholder="Nome Completo"></div>
+                <div class="form-row" style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex:1"><label>PRAZO BASELINE</label><input type="date" id="newProjBaselineTime"></div>
+                    <div class="form-group" style="flex:1"><label>CUSTO BASELINE</label><input type="text" id="newProjBaselineCost" placeholder="R$ 0,00"></div>
+                </div>
+                <div class="form-row" style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex:1"><label>CENTRO DE CUSTO</label><input type="text" id="newProjCost" placeholder="CC-0000"></div>
+                    <div class="form-group" style="flex:1"><label>PMO RESPON.</label><input type="text" id="newProjPMO"></div>
+                </div>
+                <div class="form-group"><label>PO / PRODUTO</label><input type="text" id="newProjPO"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal('newProjectModal')">Cancelar</button>
+                <button class="btn-create" onclick="createProjectLogic()">Criar Projeto</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editProjectModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('editProjectModal')">&times;</span>
+            <div class="modal-header"><h2>Editar Dados do Projeto</h2></div>
+            <div class="modal-body">
+                <div class="form-group"><label>NOME DO PROJETO</label><input type="text" id="editProjName"></div>
+                <div class="form-group"><label>CENTRO DE CUSTO</label><input type="text" id="editProjCost"></div>
+                <div class="form-group"><label>GERENTE</label><input type="text" id="editProjManager"></div>
+                <div class="form-group"><label>PMO RESPON.</label><input type="text" id="editProjPMO"></div>
+                <div class="form-row" style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex:1"><label>DATA BASE INÍCIO</label><input type="date" id="editProjBaseTime"></div>
+                    <div class="form-group" style="flex:1"><label>DATA BASE FIM</label><input type="date" id="editProjBaseEndTime"></div>
+                </div>
+                <div class="form-group"><label>CUSTO BASELINE</label><input type="text" id="editProjBaseCost"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal('editProjectModal')">Cancelar</button>
+                <button class="btn-create" onclick="saveProjectEdit()">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notesModal" class="modal-overlay">
+        <div class="modal-content" style="width: 600px;">
+            <span class="close-modal" onclick="closeModal('notesModal')">&times;</span>
+            <div class="modal-header"><h2><i class="fas fa-sticky-note"></i> Anotações do Projeto</h2></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>NOTAS DE TEXTO</label>
+                    <textarea id="projectNotes" class="notes-area" placeholder="Escreva observações importantes sobre o projeto..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>ANEXOS (Mock - Local)</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="fileUploadInput" accept=".jpg, .jpeg, .png, .xls, .xlsx" onchange="handleImageUpload(this)">
+                        <div style="font-size:12px; color:#666; margin-top:5px;">Clique para adicionar arquivo (Demo)</div>
+                    </div>
+                    <div id="attachmentsPreview" class="attachments-grid"></div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal('notesModal')">Cancelar</button>
+                <button class="btn-create" onclick="saveNotes()">Salvar Anotações</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-content" style="width: 380px;">
+            <span class="close-modal" onclick="closeModal('loginModal')">&times;</span>
+            <div class="modal-header"><h2>Acesso Demonstração</h2></div>
+            <div style="margin-bottom: 20px; color: var(--text-secondary); font-size: 13px;">Use qualquer e-mail para testar as funcionalidades.</div>
+            <div class="modal-body">
+                <div class="form-group"><label>E-MAIL (Qualquer um serve)</label><input type="email" id="loginEmail" placeholder="exemplo@demo.com"></div>
+                <div class="form-group">
+                    <label>SENHA (Opcional)</label>
+                    <input type="password" id="loginPass" placeholder="••••••">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal('loginModal')">Voltar</button>
+                <button class="btn-login" onclick="performLogin()">Entrar (Demo)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="rulesModal" class="modal-overlay">
+        <div class="modal-content" style="width: 800px; max-width: 95%;"> <span class="close-modal" onclick="closeModal('rulesModal')">&times;</span>
+            <div class="modal-header"><h2><i class="fas fa-book"></i> Manual e Regras</h2></div>
+            <div class="modal-body rules-grid">
+                <h3 style="font-size:15px; color:var(--primary); margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:5px;">
+                    <i class="fas fa-calculator"></i> Lógica de Cálculo
+                </h3>
+                <div class="rule-item">
+                    <div class="rule-header"><i class="fas fa-chart-pie"></i> Cálculo de Aderência</div>
+                    <div class="rule-desc">Fórmula: <code>(Pontos / Peso) * 100</code>.</div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-header"><i class="fas fa-clock"></i> Bônus de Prazo</div>
+                    <div class="rule-desc">Se "No Prazo?" = <b>Sim</b>, aplicar <b>1%</b> no total de pontos.</div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-header"><i class="fas fa-balance-scale"></i> Status Report vs Decisão</div>
+                    <div class="rule-desc">Se peso "Decisão" <= 0,05, ele zera e transfere para "Status Report".</div>
+                </div>
+                <h3 style="font-size:15px; color:var(--primary); margin-top:30px; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:5px;">
+                    <i class="fas fa-users-cog"></i> Matriz de Responsabilidades (RACI)
+                </h3>
+                <table class="raci-table">
+                    <thead><tr><th>Tarefas</th><th>NEGÓCIOS</th><th>MC</th><th>TI PO</th><th>PMO</th><th>COMITÊ</th></tr></thead>
+                    <tbody>
+                        <tr><td>Defesa e priorização</td><td>R</td><td>C</td><td>-</td><td>I</td><td>-</td></tr>
+                        <tr><td>Elaboração DRN</td><td>R</td><td>C</td><td>C</td><td>I</td><td>-</td></tr>
+                        <tr><td>Aprovação e abertura do projeto</td><td>R</td><td>C</td><td>-</td><td>I</td><td>A</td></tr>
+                        <tr><td>Participação inceptions</td><td>R</td><td>R</td><td>R</td><td>I</td><td>-</td></tr>
+                        <tr><td>Elaboração histórias</td><td>I</td><td>I</td><td>R</td><td>-</td><td>-</td></tr>
+                        <tr><td>Aprovação histórias</td><td>A</td><td>R</td><td>C</td><td>I</td><td>-</td></tr>
+                        <tr><td>Homologação</td><td>A</td><td>C</td><td>C</td><td>I</td><td>-</td></tr>
+                        <tr><td>Realização treinamento</td><td>R</td><td>C</td><td>-</td><td>I</td><td>-</td></tr>
+                        <tr><td>Participação status report</td><td>R</td><td>R</td><td>C</td><td>R</td><td>-</td></tr>
+                        <tr><td>Tomadas de decisões</td><td>R</td><td>R</td><td>-</td><td>I</td><td>-</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-actions"><button class="btn-create" onclick="closeModal('rulesModal')">Fechar</button></div>
+        </div>
+    </div>
+
+    <div id="view-home" class="view-section">
+        <section class="home-carousel-section">
+            <div class="slider-viewport">
+                <button class="nav-btn prev" onclick="moveSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+                <button class="nav-btn next" onclick="moveSlide(1)"><i class="fas fa-chevron-right"></i></button>
+                <div class="slider-wrapper" id="homeSlider">
+                    <div class="slide-item">
+                        <div class="two-column">
+                            <div class="content-side">
+                                <h1>Planejamento</h1>
+                                <div class="progress-container"><div class="progress-bar" style="width: 30%;"></div></div>
+                                <ul class="custom-list"><li><i class="fa-solid fa-shield-halved"></i> Defesa e Priorização</li><li><i class="fa-solid fa-file-contract"></i> Elaboração DRN</li></ul>
+                            </div>
+                            <div class="visual-box"><i class="fa-solid fa-chess-board visual-icon"></i><div class="visual-text-group"><span class="visual-percent-inline">30%</span><span class="visual-label-inline">Fase Inicial</span></div></div>
+                        </div>
+                    </div>
+                    <div class="slide-item">
+                        <div class="two-column">
+                            <div class="content-side">
+                                <h1>Desenvolvimento</h1>
+                                <div class="progress-container"><div class="progress-bar" style="width: 35%;"></div></div>
+                                <ul class="custom-list"><li><i class="fa-solid fa-folder-open"></i> Abertura do Projeto</li><li><i class="fa-solid fa-users-gear"></i> Inceptions & Histórias</li></ul>
+                            </div>
+                            <div class="visual-box"><i class="fa-solid fa-code visual-icon"></i><div class="visual-text-group"><span class="visual-percent-inline">35%</span><span class="visual-label-inline">Execução</span></div></div>
+                        </div>
+                    </div>
+                    <div class="slide-item">
+                        <div class="two-column">
+                            <div class="content-side">
+                                <h1>Entrega</h1>
+                                <div class="progress-container"><div class="progress-bar" style="width: 30%;"></div></div>
+                                <ul class="custom-list"><li><i class="fa-solid fa-box-open"></i> Homologação QA</li><li><i class="fa-solid fa-chalkboard-user"></i> Treinamento</li></ul>
+                            </div>
+                            <div class="visual-box"><i class="fa-solid fa-rocket visual-icon"></i><div class="visual-text-group"><span class="visual-percent-inline">30%</span><span class="visual-label-inline">Deploy</span></div></div>
+                        </div>
+                    </div>
+                    <div class="slide-item">
+                        <div class="two-column">
+                            <div class="content-side">
+                                <h1>Gestão</h1>
+                                <div class="progress-container"><div class="progress-bar" style="width: 5%;"></div></div>
+                                <ul class="custom-list"><li><i class="fa-solid fa-chart-line"></i> Status Report</li><li><i class="fa-solid fa-gavel"></i> Governança</li></ul>
+                            </div>
+                            <div class="visual-box"><i class="fa-solid fa-handshake visual-icon"></i><div class="visual-text-group"><span class="visual-percent-inline">5%</span><span class="visual-label-inline">Controle</span></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="view-evaluation" class="view-section hidden">
+        <div class="evaluation-container">
+            <div class="project-header-info">
+                <div class="header-data-group">
+                    <div class="header-item"><span class="header-label">Projeto</span><span class="header-value" id="hdrProjectName">--</span></div>
+                    <div class="header-item"><span class="header-label">Centro de Custo</span><span class="header-value" id="hdrCostCenter">--</span></div>
+                    <div class="header-item"><span class="header-label">Gerente</span><span class="header-value" id="hdrManager">--</span></div>
+                    <div class="header-item"><span class="header-label">PMO</span><span class="header-value" id="hdrPMO">--</span></div>
+                    <div class="header-item"><span class="header-label">Data Base Início</span><span class="header-value" id="hdrBaseStart">--</span></div>
+                    <div class="header-item"><span class="header-label">Data Base Fim</span><span class="header-value" id="hdrBaseEnd">--</span></div>
+                    <div class="header-item"><span class="header-label">Custo Baseline</span><span class="header-value" id="hdrBaseCost">--</span></div>
+                </div>
+                <div class="header-buttons-container">
+                    <button class="btn-header-action" onclick="openEditProjectModal()" title="Editar Dados do Projeto"><i class="fas fa-pen"></i> Editar</button>
+                    <button class="btn-header-action notes" onclick="openNotesModal()" title="Anotações e Anexos"><i class="fas fa-sticky-note"></i> Anotações</button>
+                    <button class="btn-header-action pdf" onclick="generatePDF()" title="Baixar PDF"><i class="fas fa-file-pdf"></i> PDF</button>
+                </div>
+            </div>
+            <div class="evaluation-content-row">
+                <div class="table-wrapper">
+                    <table id="evaluationTable">
+                        <thead><tr><th></th><th>Atividade</th><th>Peso</th><th>Pontos</th><th>Aderência</th><th>No prazo?</th><th>Bônus</th></tr></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                <div class="charts-column">
+                    <div class="summary-row">
+                        <div class="score-card">
+                            <div class="chart-title">Índice de Eficiência</div>
+                            <div class="chart-canvas-container"><canvas id="chartNota"></canvas></div>
+                            <div class="chart-value" id="valNota">--</div>
+                        </div>
+                        <div class="traffic-light-card">
+                            <div class="light red" id="lightRed"></div>
+                            <div class="light yellow" id="lightYellow"></div>
+                            <div class="light green" id="lightGreen"></div>
+                        </div>
+                    </div>
+                    <div class="charts-grid">
+                        <div class="chart-item"><div class="chart-title">Planejamento</div><div class="chart-canvas-container"><canvas id="chartPlanejamento"></canvas></div><div class="chart-value" id="valPlanejamento">--</div></div>
+                        <div class="chart-item"><div class="chart-title">Desenvolvimento</div><div class="chart-canvas-container"><canvas id="chartDesenvolvimento"></canvas></div><div class="chart-value" id="valDesenvolvimento">--</div></div>
+                        <div class="chart-item"><div class="chart-title">Entrega</div><div class="chart-canvas-container"><canvas id="chartEntrega"></canvas></div><div class="chart-value" id="valEntrega">--</div></div>
+                        <div class="chart-item"><div class="chart-title">Monitoramento</div><div class="chart-canvas-container"><canvas id="chartMonitoramento"></canvas></div><div class="chart-value" id="valMonitoramento">--</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dev-signature">
+        <span class="dev-label">Dev by</span>
+        <span class="dev-logo-text">&gt;dM_</span>
+    </div>
+
+    <script>
+        // --- LOCAL STORAGE DATABASE SIMULATOR ---
+        // Não há Firebase aqui. Tudo é salvo no navegador do usuário.
+        
+        const DB_KEY = "projectScore_db";
+        
+        function getLocalProjects() {
+            const data = localStorage.getItem(DB_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+        
+        function saveLocalProjects(projects) {
+            localStorage.setItem(DB_KEY, JSON.stringify(projects));
+            // Trigger update
+            listenToProjects();
+        }
+
+        // --- AUTH SIMULATION ---
+        let currentUser = null;
+        let pendingAction = null; 
+        
+        // --- VARIÁVEIS GLOBAIS ---
+        window.projectsDatabase = {};
+        let currentLoadedProject = null;
+        let chartsInstances = {};
+        let slideIndex = 0;
+        let autoSlideInterval;
+        let allProjectsCache = [];
+        let tempAttachments = [];
+
+        // --- INIT ---
+        document.addEventListener("DOMContentLoaded", function() {
+            initDemoData(); // Cria um projeto exemplo se não existir
+            listenToProjects();
+            startAutoSlide();
+            checkSession();
+        });
+
+        function checkSession() {
+            const storedUser = sessionStorage.getItem('mockUser');
+            if(storedUser) {
+                currentUser = JSON.parse(storedUser);
+                updateAuthUI();
+            }
+        }
+
+        function updateAuthUI() {
+            if (currentUser) {
+                document.getElementById('headerBtnLogin').classList.add('hidden');
+                document.getElementById('headerUserInfo').classList.remove('hidden');
+                document.getElementById('headerUserEmail').innerText = currentUser.email;
+            } else {
+                document.getElementById('headerBtnLogin').classList.remove('hidden');
+                document.getElementById('headerUserInfo').classList.add('hidden');
+                document.getElementById('headerUserEmail').innerText = "";
+            }
+        }
+
+        function initDemoData() {
+            const projects = getLocalProjects();
+            if(projects.length === 0) {
+                // Cria um projeto de demonstração
+                const demoProject = {
+                    id: "demo-123",
+                    name: "Projeto Demo 2025",
+                    info: { manager: "João Silva", costCenter: "TI-001", pmo: "Maria Souza", po: "Carlos", baseTime: "2025-01-01", baseCost: "R$ 50.000,00" },
+                    charts: { plan: 100, dev: 80, mon: 90, ent: 50, note: 82 },
+                    total: { weight: "10,00", points: "8,20", adh: "82%", bonusTotal: "0,00" },
+                    notes: "Este é um projeto de demonstração gerado automaticamente.",
+                    attachments: [],
+                    rows: [
+                        { cat: "PLANEJAMENTO", rowspan: 2, activity: "Defesa e priorização", weight: "0,25", score: "0,25", adh: "", time: "Sim", bonus: "0,08", timeClass: "text-bold-italic", isBold: true },
+                        { cat: null, activity: "Elaboração DRN", weight: "2,75", score: "2,75", adh: "", time: "", bonus: "", timeClass: "text-green", bonusClass: "text-green", isBold: true },
+                        { cat: "DESENVOLVIMENTO", rowspan: 13, activity: "Aprovação e abertura do projeto", weight: "0,25", score: "0,25", adh: "", time: "", bonus: "", subrow: true },
+                        { cat: null, activity: "Participação inceptions", weight: "2,00", score: "1,50", adh: "", time: "", bonus: "", subrow: true },
+                        { cat: null, activity: "Inception 1", weight: "0,66", score: "0,50", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "Inception 2", weight: "0,67", score: "0,50", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "Inception 3", weight: "0,67", score: "0,50", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "Aprovação histórias", weight: "1,25", score: "1,00", adh: "", time: "", bonus: "", subrow: true },
+                        { cat: null, activity: "História 01", weight: "0,17", score: "0,15", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "História 02", weight: "0,18", score: "0,15", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "História 03", weight: "0,18", score: "0,15", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "História 04", weight: "0,18", score: "0,15", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "História 05", weight: "0,18", score: "0,10", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "História 06", weight: "0,18", score: "0,15", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "História 07", weight: "0,18", score: "0,15", adh: "", time: "", bonus: "" },
+                        { cat: "ENTREGA", rowspan: 5, activity: "Homologação", weight: "3,00", score: "1,50", adh: "", time: "", bonus: "", subrow: true },
+                        { cat: null, activity: "Cenário de testes", weight: "0,50", score: "0,25", adh: "", time: "", bonus: "", scoreClass: "text-red" },
+                        { cat: null, activity: "Execução de testes", weight: "1,50", score: "0,75", adh: "", time: "", bonus: "" }, 
+                        { cat: null, activity: "Documento homologação", weight: "0,50", score: "0,25", adh: "", time: "", bonus: "", scoreClass: "text-red" },
+                        { cat: null, activity: "Realização treinamento", weight: "0,50", score: "0,25", adh: "", time: "", bonus: "", isBold: true },
+                        { cat: "GESTÃO E ACOMP.", rowspan: 6, activity: "Participação status report", weight: "0,25", score: "0,20", adh: "", time: "N/A", bonus: "", subrow: true },
+                        { cat: null, activity: "Status 01", weight: "0,06", score: "0,05", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "Status 02", weight: "0,06", score: "0,05", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "Status 03", weight: "0,06", score: "0,05", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "Status 04", weight: "0,07", score: "0,05", adh: "", time: "", bonus: "" },
+                        { cat: null, activity: "Tomada de decisão", weight: "0,25", score: "0,25", adh: "", time: "", bonus: "", subrow: true, scoreClass: "text-red" }
+                    ]
+                };
+                saveLocalProjects([demoProject]);
+            }
+        }
+
+        // 1. LEITURA DE DADOS
+        function listenToProjects() {
+            // Em vez de Firebase onSnapshot, lemos do localStorage
+            const projects = getLocalProjects();
+            
+            window.projectsDatabase = {};
+            allProjectsCache = [];
+            const dropdownList = document.getElementById('customProjectList');
+            dropdownList.innerHTML = ''; 
+            let isFirst = true;
+            let firstProjectName = "";
+
+            projects.forEach((projData) => {
+                const projName = projData.name;
+                window.projectsDatabase[projName] = projData;
+                allProjectsCache.push(projName);
+                createDropdownItem(projName, dropdownList);
+                if (isFirst) { firstProjectName = projName; isFirst = false; }
+            });
+
+            const selector = document.getElementById('projectSelector');
+            const currentVal = selector.value;
+            
+            // Auto-load logic
+            if (currentVal && window.projectsDatabase[currentVal]) {
+                 if(currentLoadedProject && currentLoadedProject.id === window.projectsDatabase[currentVal].id) {
+                     if (currentLoadedProject.name !== window.projectsDatabase[currentVal].name) {
+                         changeProject(window.projectsDatabase[currentVal].name);
+                     } else {
+                         currentLoadedProject = window.projectsDatabase[currentVal];
+                         renderProjectData(currentLoadedProject);
+                     }
+                 }
+            } else if (!currentVal && firstProjectName) {
+                 selector.value = firstProjectName;
+                 changeProject(firstProjectName);
+            }
+        }
+
+        // --- BUSCA E DROPDOWN ---
+        function createDropdownItem(name, container) {
+            const item = document.createElement('div');
+            item.className = 'dropdown-item';
+            item.innerText = name;
+            item.onclick = () => window.selectProject(name); 
+            container.appendChild(item);
+        }
+
+        window.toggleDropdown = function() {
+            const list = document.getElementById('customProjectList');
+            const input = document.getElementById('projectSelector');
+            const isArrowClick = event && (event.target.classList.contains('project-dropdown-arrow') || event.target.classList.contains('fa-chevron-down'));
+            if (!list.classList.contains('show')) {
+                if (isArrowClick) { input.value = ''; window.filterProjects(''); } else { window.filterProjects(input.value); }
+                list.classList.add('show');
+            } else { list.classList.remove('show'); }
+        }
+
+        window.selectProject = function(name) {
+            document.getElementById('projectSelector').value = name;
+            document.getElementById('customProjectList').classList.remove('show');
+            changeProject(name);
+        }
+
+        window.filterProjects = function(text) {
+            const list = document.getElementById('customProjectList');
+            list.innerHTML = ''; 
+            const filtered = allProjectsCache.filter(p => p.toLowerCase().includes(text.toLowerCase()));
+            if (filtered.length > 0) { filtered.forEach(name => createDropdownItem(name, list)); } 
+            else { list.innerHTML = '<div class="dropdown-item" style="cursor:default; color:#999;">Nenhum projeto encontrado</div>'; }
+            if (!list.classList.contains('show')) list.classList.add('show');
+        }
+
+        window.addEventListener('click', function(e) {
+            const wrapper = document.querySelector('.project-search-wrapper');
+            if (!wrapper.contains(e.target)) document.getElementById('customProjectList').classList.remove('show');
+        });
+
+        // 2. INTERFACE
+        window.openLoginModalExplicit = function() { pendingAction = null; document.getElementById('loginModal').style.display = 'flex'; }
+        window.performLogout = function() { 
+            currentUser = null; 
+            sessionStorage.removeItem('mockUser');
+            updateAuthUI();
+            alert("Você saiu do modo demonstração."); 
+        }
+
+        window.performLogin = function() {
+            const email = document.getElementById('loginEmail').value;
+            if(email) {
+                currentUser = { email: email };
+                sessionStorage.setItem('mockUser', JSON.stringify(currentUser));
+                updateAuthUI();
+                document.getElementById('loginModal').style.display = 'none';
+                if(pendingAction) {
+                    if(pendingAction === 'create') createProjectLogic();
+                    if(pendingAction === 'delete') deleteProjectLogic();
+                    pendingAction = null;
+                }
+            } else {
+                alert("Por favor, digite um e-mail para prosseguir.");
+            }
+        }
+
+        window.attemptCreateProject = function() {
+            if (!currentUser) { pendingAction = 'create'; document.getElementById('loginModal').style.display = 'flex'; document.getElementById('newProjectModal').style.display = 'flex'; } 
+            else { document.getElementById('newProjectModal').style.display = 'flex'; }
+        }
+
+        window.attemptDeleteProject = function() {
+            const currentName = document.getElementById('projectSelector').value;
+            if(!currentName || !window.projectsDatabase[currentName]) { alert("Selecione um projeto válido para excluir."); return; }
+            if (!currentUser) { pendingAction = 'delete'; document.getElementById('loginModal').style.display = 'flex'; } 
+            else { deleteProjectLogic(); }
+        }
+
+        window.openEditProjectModal = function() {
+            if(!currentLoadedProject) { alert("Nenhum projeto selecionado."); return; }
+            if(!currentUser) { 
+                alert("Você precisa estar logado para editar."); 
+                document.getElementById('loginModal').style.display = 'flex'; 
+                return; 
+            }
+            document.getElementById('editProjName').value = currentLoadedProject.name;
+            document.getElementById('editProjCost').value = currentLoadedProject.info.costCenter || "";
+            document.getElementById('editProjManager').value = currentLoadedProject.info.manager || "";
+            document.getElementById('editProjPMO').value = currentLoadedProject.info.pmo || "";
+            document.getElementById('editProjBaseTime').value = currentLoadedProject.info.baseTime || "";
+            document.getElementById('editProjBaseEndTime').value = currentLoadedProject.info.baseEndTime || ""; 
+            document.getElementById('editProjBaseCost').value = currentLoadedProject.info.baseCost || ""; 
+            document.getElementById('editProjectModal').style.display = 'flex';
+        }
+
+        // --- PDF Generation ---
+        window.generatePDF = async function() {
+            if (!currentLoadedProject) { alert("Selecione um projeto primeiro."); return; }
+            const element = document.querySelector('.evaluation-container');
+            if (!element) return;
+            window.scrollTo(0, 0);
+            const btns = document.querySelector('.header-buttons-container');
+            if(btns) btns.style.display = 'none';
+            const btnPdf = document.querySelector('.btn-header-action.pdf');
+            const originalText = btnPdf ? btnPdf.innerHTML : "PDF";
+            if(btnPdf) btnPdf.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gerando...';
+
+            try {
+                const canvas = await html2canvas(element, { scale: 2, useCORS: true });
+                if(btns) btns.style.display = 'flex';
+                if(btnPdf) btnPdf.innerHTML = originalText;
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const imgWidth = 210; 
+                const pageHeight = 297; 
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+                const cleanName = currentLoadedProject.name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+                pdf.save(`Relatorio_${cleanName}.pdf`);
+            } catch (err) {
+                console.error("Erro ao gerar PDF:", err);
+                alert("Erro ao gerar PDF.");
+                if(btns) btns.style.display = 'flex';
+                if(btnPdf) btnPdf.innerHTML = originalText;
+            }
+        };
+
+        // --- ANOTAÇÕES ---
+        window.openNotesModal = function() {
+            if(!currentLoadedProject) { alert("Nenhum projeto selecionado."); return; }
+            if(!currentUser) { alert("Você precisa estar logado para acessar anotações."); document.getElementById('loginModal').style.display = 'flex'; return; }
+            document.getElementById('projectNotes').value = currentLoadedProject.notes || "";
+            tempAttachments = currentLoadedProject.attachments ? [...currentLoadedProject.attachments] : [];
+            renderAttachments();
+            document.getElementById('notesModal').style.display = 'flex';
+        }
+
+        window.handleImageUpload = function(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 1024 * 1024) { alert("O arquivo é muito grande. Por favor, use arquivos menores que 1MB."); return; }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64String = e.target.result;
+                    tempAttachments.push(base64String);
+                    renderAttachments();
+                    input.value = ""; 
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        window.renderAttachments = function() {
+            const container = document.getElementById('attachmentsPreview');
+            container.innerHTML = "";
+            tempAttachments.forEach((src, index) => {
+                const div = document.createElement('div');
+                div.className = 'attachment-item';
+                let contentHtml = '';
+                const isImage = src.startsWith('data:image');
+                if (isImage) {
+                    contentHtml = `<img src="${src}" onclick="window.open('${src}')" style="cursor:zoom-in;">`;
+                } else {
+                    contentHtml = `<div onclick="window.open('${src}')" style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; cursor:pointer; background-color: #f0fdf4;"><i class="fas fa-file-excel" style="font-size: 24px; color: #166534;"></i><span style="font-size:9px; margin-top:4px; color: #166534; font-weight:600;">BAIXAR</span></div>`;
+                }
+                div.innerHTML = `${contentHtml}<button class="btn-remove-attachment" onclick="removeAttachment(${index})"><i class="fas fa-times"></i></button>`;
+                container.appendChild(div);
+            });
+        }
+
+        window.removeAttachment = function(index) {
+            tempAttachments.splice(index, 1);
+            renderAttachments();
+        }
+
+        window.saveNotes = function() {
+            if(!currentLoadedProject) return;
+            const notesText = document.getElementById('projectNotes').value;
+            currentLoadedProject.notes = notesText;
+            currentLoadedProject.attachments = tempAttachments;
+            
+            // LOCAL STORAGE SAVE
+            const projects = getLocalProjects();
+            const idx = projects.findIndex(p => p.id === currentLoadedProject.id);
+            if(idx !== -1) {
+                projects[idx] = currentLoadedProject;
+                saveLocalProjects(projects);
+                alert("Anotações salvas localmente!");
+                closeModal('notesModal');
+            }
+        }
+
+        window.saveProjectEdit = function() {
+            if(!currentLoadedProject) return;
+            const newName = document.getElementById('editProjName').value;
+            if(!newName) { alert("O nome do projeto não pode ser vazio."); return; }
+            currentLoadedProject.name = newName;
+            currentLoadedProject.info.costCenter = document.getElementById('editProjCost').value;
+            currentLoadedProject.info.manager = document.getElementById('editProjManager').value;
+            currentLoadedProject.info.pmo = document.getElementById('editProjPMO').value;
+            currentLoadedProject.info.baseTime = document.getElementById('editProjBaseTime').value;
+            currentLoadedProject.info.baseEndTime = document.getElementById('editProjBaseEndTime').value; 
+            currentLoadedProject.info.baseCost = document.getElementById('editProjBaseCost').value;
+
+            renderProjectData(currentLoadedProject);
+            document.getElementById('projectSelector').value = newName;
+
+            // LOCAL STORAGE SAVE
+            const projects = getLocalProjects();
+            const idx = projects.findIndex(p => p.id === currentLoadedProject.id);
+            if(idx !== -1) {
+                projects[idx] = currentLoadedProject;
+                saveLocalProjects(projects);
+                alert("Dados atualizados!");
+                closeModal('editProjectModal');
+            }
+        }
+
+        window.openRulesModal = function() { document.getElementById('rulesModal').style.display = 'flex'; }
+
+        // 3. LÓGICA (LOCAL)
+        window.createProjectLogic = function() {
+            if(!currentUser) return; 
+            const name = document.getElementById('newProjName').value;
+            const manager = document.getElementById('newProjManager').value;
+            const costCenter = document.getElementById('newProjCost').value;
+            const pmo = document.getElementById('newProjPMO').value;
+            const po = document.getElementById('newProjPO').value;
+            const baseTime = document.getElementById('newProjBaselineTime').value;
+            const baseCost = document.getElementById('newProjBaselineCost').value;
+
+            if (!name) { alert('Digite o nome do projeto.'); return; }
+            if (window.projectsDatabase[name]) { alert('Projeto já existe!'); return; }
+
+            const newId = "proj-" + Date.now();
+            const newProjectObj = {
+                id: newId,
+                name: name,
+                info: { manager: manager || "--", costCenter: costCenter || "--", pmo: pmo || "--", po: po || "--", baseTime: baseTime || "--", baseCost: baseCost || "R$ 0,00" },
+                charts: { plan: 0, dev: 0, mon: 0, ent: 0, note: 0 },
+                total: { weight: "10,00", points: "0,00", adh: "0%", bonusTotal: "Sem bônus" },
+                notes: "",
+                attachments: [],
+                rows: [
+                    { cat: "PLANEJAMENTO", rowspan: 2, activity: "Defesa e priorização", weight: "0,25", score: "0,00", adh: "", time: "Não", bonus: "0,00", timeClass: "text-bold-italic", isBold: true },
+                    { cat: null, activity: "Elaboração DRN", weight: "2,75", score: "0,00", adh: "", time: "", bonus: "", timeClass: "text-green", bonusClass: "text-green", isBold: true },
+                    { cat: "DESENVOLVIMENTO", rowspan: 13, activity: "Aprovação e abertura do projeto", weight: "0,25", score: "0,00", adh: "", time: "", bonus: "", subrow: true },
+                    { cat: null, activity: "Participação inceptions", weight: "2,00", score: "0,00", adh: "", time: "", bonus: "", subrow: true },
+                    { cat: null, activity: "Inception 1", weight: "0,66", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "Inception 2", weight: "0,67", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "Inception 3", weight: "0,67", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "Aprovação histórias", weight: "1,25", score: "0,00", adh: "", time: "", bonus: "", subrow: true },
+                    { cat: null, activity: "História 01", weight: "0,17", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "História 02", weight: "0,18", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "História 03", weight: "0,18", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "História 04", weight: "0,18", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "História 05", weight: "0,18", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "História 06", weight: "0,18", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "História 07", weight: "0,18", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: "ENTREGA", rowspan: 5, activity: "Homologação", weight: "3,00", score: "0,00", adh: "", time: "", bonus: "", subrow: true },
+                    { cat: null, activity: "Cenário de testes", weight: "0,50", score: "A", adh: "", time: "", bonus: "", scoreClass: "text-red" },
+                    { cat: null, activity: "Execução de testes", weight: "1,50", score: "A", adh: "", time: "", bonus: "" }, 
+                    { cat: null, activity: "Documento homologação", weight: "0,50", score: "A", adh: "", time: "", bonus: "", scoreClass: "text-red" },
+                    { cat: null, activity: "Realização treinamento", weight: "0,50", score: "A", adh: "", time: "", bonus: "", isBold: true },
+                    { cat: "GESTÃO E ACOMP.", rowspan: 6, activity: "Participação status report", weight: "0,25", score: "0,00", adh: "", time: "N/A", bonus: "", subrow: true },
+                    { cat: null, activity: "Status 01", weight: "0,06", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "Status 02", weight: "0,06", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "Status 03", weight: "0,06", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "Status 04", weight: "0,07", score: "A", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "Tomada de decisão", weight: "0,25", score: "0,00", adh: "", time: "", bonus: "", subrow: true, scoreClass: "text-red" }
+                ]
+            };
+
+            const projects = getLocalProjects();
+            projects.push(newProjectObj);
+            saveLocalProjects(projects);
+            alert("Projeto criado com sucesso!"); 
+            closeModal('newProjectModal'); 
+            document.getElementById('newProjName').value = "";
+        }
+
+        window.deleteProjectLogic = function() {
+            const currentName = document.getElementById('projectSelector').value;
+            const projData = window.projectsDatabase[currentName];
+            if(confirm(`Tem certeza que deseja excluir o projeto "${currentName}" permanentemente?`)) {
+                const projects = getLocalProjects();
+                const newProjects = projects.filter(p => p.id !== projData.id);
+                saveLocalProjects(newProjects);
+                alert("Projeto excluído."); 
+                document.getElementById('projectSelector').value = ""; 
+                window.filterProjects('');
+            }
+        }
+
+        // 4. FUNÇÕES DE EDIÇÃO
+        window.addRow = function(index) {
+            if(!currentLoadedProject) return;
+            const newRow = { cat: null, activity: "Nova Atividade", weight: "0,00", score: "0,00", adh: "", time: "", bonus: "" };
+            currentLoadedProject.rows.splice(index + 1, 0, newRow);
+            let parentIndex = index;
+            while(parentIndex >= 0) {
+                if(currentLoadedProject.rows[parentIndex].cat) {
+                    let currentSpan = parseInt(currentLoadedProject.rows[parentIndex].rowspan) || 1;
+                    currentLoadedProject.rows[parentIndex].rowspan = currentSpan + 1;
+                    break;
+                }
+                parentIndex--;
+            }
+            recalculateAndSave();
+        }
+
+        window.deleteRow = function(index) {
+            if(!currentLoadedProject) return;
+            const protectedRows = [ "Defesa e priorização", "Elaboração DRN", "Aprovação e abertura do projeto", "Participação inceptions", "Aprovação histórias", "Homologação", "Cenário de testes", "Execução de testes", "Documento homologação", "Realização treinamento", "Participação status report", "Tomada de decisão" ];
+            const row = currentLoadedProject.rows[index];
+            if (protectedRows.includes(row.activity)) { alert("Esta linha é estrutural e não pode ser excluída."); return; }
+            if(confirm("Excluir esta linha?")) {
+                if(row.cat) { alert("Não é possível excluir uma linha de título de categoria diretamente."); return; }
+                let parentIndex = index - 1;
+                while(parentIndex >= 0) {
+                    if(currentLoadedProject.rows[parentIndex].cat) {
+                        let currentSpan = parseInt(currentLoadedProject.rows[parentIndex].rowspan);
+                        if(currentSpan > 1) { currentLoadedProject.rows[parentIndex].rowspan = currentSpan - 1; }
+                        break;
+                    }
+                    parentIndex--;
+                }
+                currentLoadedProject.rows.splice(index, 1);
+                recalculateAndSave();
+            }
+        }
+
+        window.updateCell = function(rowIndex, field, value) {
+            if(!currentLoadedProject) return;
+            let cleanText = value.replace(/<br>/g, "").trim();
+            if (field === 'weight' || field === 'score' || field === 'bonus') {
+                cleanText = cleanText.replace(/[^\d,]/g, '');
+                let floatVal = parseFloat(cleanText.replace(',', '.'));
+                if (isNaN(floatVal)) { cleanText = "0,00"; } else { cleanText = floatVal.toFixed(2).replace('.', ','); }
+            }
+            currentLoadedProject.rows[rowIndex][field] = cleanText;
+            recalculateAndSave();
+        }
+
+        window.updateTime = function(rowIndex, value) {
+            if(!currentLoadedProject) return;
+            currentLoadedProject.rows[rowIndex].time = value;
+            recalculateAndSave();
+        }
+
+        window.updateDateActivity = function(rowIndex, dateValue) {
+            if (!dateValue || !currentLoadedProject) return;
+            const [year, month, day] = dateValue.split('-');
+            const formattedDate = `${day}/${month}/${year.slice(2)}`;
+            updateCell(rowIndex, 'activity', formattedDate);
+        }
+
+        function enforceEntregaStructure(projectData) {
+            let changed = false;
+            const rows = projectData.rows;
+            let homologIndex = -1;
+            for(let i=0; i<rows.length; i++) { if (rows[i].activity === "Homologação") { homologIndex = i; break; } }
+            if (homologIndex !== -1) {
+                let nextSectionIndex = rows.length;
+                for(let j=homologIndex+1; j<rows.length; j++) { if (rows[j].cat || rows[j].subrow) { nextSectionIndex = j; break; } }
+                const currentChildren = rows.slice(homologIndex+1, nextSectionIndex);
+                const desiredChildren = [
+                    { cat: null, activity: "Cenário de testes", weight: "0,50", score: "0,00", adh: "", time: "", bonus: "", scoreClass: "text-red" },
+                    { cat: null, activity: "Execução de testes", weight: "1,50", score: "0,00", adh: "", time: "", bonus: "" },
+                    { cat: null, activity: "Documento homologação", weight: "0,50", score: "0,00", adh: "", time: "", bonus: "", scoreClass: "text-red" },
+                    { cat: null, activity: "Realização treinamento", weight: "0,50", score: "0,00", adh: "", time: "", bonus: "", isBold: true }
+                ];
+                let isIncorrect = false;
+                if (currentChildren.length !== 4) isIncorrect = true;
+                else {
+                    if(currentChildren[0].activity !== "Cenário de testes") isIncorrect = true;
+                    if(currentChildren[1].activity !== "Execução de testes") isIncorrect = true;
+                    if(currentChildren[2].activity !== "Documento homologação") isIncorrect = true;
+                    if(currentChildren[3].activity !== "Realização treinamento") isIncorrect = true;
+                }
+                if (isIncorrect) {
+                    const newRowsSegment = desiredChildren.map(stdRow => {
+                        const existing = currentChildren.find(r => r.activity === stdRow.activity);
+                        if (existing) { return { ...stdRow, score: existing.score || "0,00" }; }
+                        return stdRow;
+                    });
+                    rows.splice(homologIndex+1, currentChildren.length);
+                    rows.splice(homologIndex+1, 0, ...newRowsSegment);
+                    rows[homologIndex].rowspan = 5; 
+                    rows[homologIndex].weight = "3,00";
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
+        function recalculateAndSave() {
+            if(!currentLoadedProject) return;
+            function distributeWeightForCategory(headerActivityName, totalTargetCents) {
+                let headerIndex = -1;
+                for(let i=0; i<currentLoadedProject.rows.length; i++) { if(currentLoadedProject.rows[i].activity === headerActivityName) { headerIndex = i; break; } }
+                if (headerIndex !== -1) {
+                    let childIndices = [];
+                    for(let i = headerIndex + 1; i < currentLoadedProject.rows.length; i++) {
+                        const row = currentLoadedProject.rows[i];
+                        if (row.cat || row.subrow) break;
+                        childIndices.push(i);
+                    }
+                    const count = childIndices.length;
+                    if(count > 0) {
+                        const baseCents = Math.floor(totalTargetCents / count);
+                        const remainder = totalTargetCents % count;
+                        childIndices.forEach((rowIndex, idx) => {
+                            let cents = baseCents;
+                            if(idx < remainder) cents += 1;
+                            let valStr = (cents / 100).toFixed(2).replace('.', ',');
+                            currentLoadedProject.rows[rowIndex].weight = valStr;
+                        });
+                    }
+                }
+            }
+            function sumPointsForCategory(headerActivityName) {
+                let headerIndex = -1;
+                for(let i=0; i<currentLoadedProject.rows.length; i++) { if(currentLoadedProject.rows[i].activity === headerActivityName) { headerIndex = i; break; } }
+                if (headerIndex !== -1) {
+                    let totalScore = 0;
+                    for(let i = headerIndex + 1; i < currentLoadedProject.rows.length; i++) {
+                        const row = currentLoadedProject.rows[i];
+                        if (row.cat || row.subrow) break; 
+                        let s = parseFloat((row.score || "0").replace(',', '.'));
+                        if(!isNaN(s)) totalScore += s;
+                    }
+                    currentLoadedProject.rows[headerIndex].score = totalScore.toFixed(2).replace('.', ',');
+                }
+            }
+
+            const tomDecRow = currentLoadedProject.rows.find(r => r.activity === "Tomada de decisão");
+            const statRepRow = currentLoadedProject.rows.find(r => r.activity === "Participação status report");
+            let statusReportTargetCents = 25; 
+            if (tomDecRow && statRepRow) {
+                let tomDecVal = parseFloat((tomDecRow.weight || "0").replace(',', '.'));
+                if (tomDecVal <= 0.05) {
+                    tomDecRow.weight = "0,00";
+                    statRepRow.weight = "0,50";
+                    statusReportTargetCents = 50; 
+                } else {
+                    tomDecRow.weight = "0,25";
+                    statRepRow.weight = "0,25";
+                    statusReportTargetCents = 25; 
+                }
+            }
+
+            distributeWeightForCategory("Participação inceptions", 200);
+            sumPointsForCategory("Participação inceptions");
+            distributeWeightForCategory("Aprovação histórias", 125);
+            sumPointsForCategory("Aprovação histórias");
+            sumPointsForCategory("Homologação"); 
+            distributeWeightForCategory("Participação status report", statusReportTargetCents);
+            sumPointsForCategory("Participação status report");
+
+            const fixedWeights = { "Defesa e priorização": 0.25, "Elaboração DRN": 2.75, "Aprovação e abertura do projeto": 0.25, "Participação inceptions": 2.00, "Aprovação histórias": 1.25, "Homologação": 3.00 };
+            const rowsToSumForTotals = [ "Defesa e priorização", "Elaboração DRN", "Aprovação e abertura do projeto", "Participação inceptions", "Aprovação histórias", "Homologação", "Participação status report", "Tomada de decisão" ];
+
+            let totalWeight = 0;
+            let totalPoints = 0;
+            currentLoadedProject.rows.forEach(row => {
+                let w = 0;
+                if (fixedWeights[row.activity] !== undefined) { w = fixedWeights[row.activity]; } 
+                else { w = parseFloat((row.weight || "0").replace(',', '.')); }
+                if(isNaN(w)) w = 0;
+                let s = parseFloat((row.score || "0").replace(',', '.'));
+                if(isNaN(s)) s = 0;
+                if (rowsToSumForTotals.includes(row.activity)) { totalWeight += w; totalPoints += s; }
+            });
+            currentLoadedProject.total.weight = totalWeight.toFixed(2).replace('.', ',');
+            currentLoadedProject.total.points = totalPoints.toFixed(2).replace('.', ',');
+
+            const bonusValue = totalPoints * 0.01; 
+            const bonusString = bonusValue.toFixed(2).replace('.', ',');
+            currentLoadedProject.rows.forEach(row => {
+                if(row.time === 'Sim') { row.bonus = bonusString; } 
+                else if (row.time === 'Não' || row.time === 'ND') { row.bonus = '0,00'; }
+            });
+            
+            const getAdhVal = (name) => {
+                const r = currentLoadedProject.rows.find(x => x.activity === name);
+                if(!r) return 0;
+                const w = parseFloat((r.weight || "0").replace(',', '.'));
+                const s = parseFloat((r.score || "0").replace(',', '.'));
+                if(w === 0) return 0;
+                return (s / w) * 100;
+            };
+
+            const planAdh1 = getAdhVal("Defesa e priorização");
+            const planAdh2 = getAdhVal("Elaboração DRN");
+            currentLoadedProject.charts.plan = Math.round((planAdh1 + planAdh2) / 2);
+
+            const devItems = ["Aprovação e abertura do projeto", "Participação inceptions", "Aprovação histórias"];
+            let sumDev = 0;
+            devItems.forEach(i => sumDev += getAdhVal(i));
+            currentLoadedProject.charts.dev = Math.round(sumDev / devItems.length);
+
+            const entAdh1 = getAdhVal("Homologação");
+            const entAdh2 = getAdhVal("Realização treinamento");
+            currentLoadedProject.charts.ent = Math.round((entAdh1 + entAdh2) / 2);
+
+            const monItems = ["Participação status report", "Tomada de decisão"];
+            let sumMon = 0;
+            let countMon = 0;
+            monItems.forEach(i => {
+                 const r = currentLoadedProject.rows.find(x => x.activity === i);
+                 const w = parseFloat((r?.weight || "0").replace(',', '.'));
+                 if(w > 0) { sumMon += getAdhVal(i); countMon++; }
+            });
+            currentLoadedProject.charts.mon = countMon > 0 ? Math.round(sumMon / countMon) : 0;
+
+            const totalWeightVal = parseFloat(currentLoadedProject.total.weight.replace(',', '.')) || 0;
+            const totalPointsVal = parseFloat(currentLoadedProject.total.points.replace(',', '.')) || 0;
+            let totalBonusAccumulated = 0;
+            currentLoadedProject.rows.forEach(r => { let b = parseFloat((r.bonus || "0").replace(',', '.')); if(!isNaN(b)) totalBonusAccumulated += b; });
+
+            let weightedAdherence = 0;
+            if (totalWeightVal > 0) { weightedAdherence = (totalPointsVal / totalWeightVal) * 100; }
+
+            let bonusPercentage = 0;
+            if (totalWeightVal > 0) { bonusPercentage = (totalBonusAccumulated / totalWeightVal) * 100; }
+
+            let finalNoteCalc = weightedAdherence + bonusPercentage;
+            currentLoadedProject.charts.note = Math.round(finalNoteCalc);
+
+            renderProjectData(currentLoadedProject);
+
+            // SAVE LOCAL
+            const projects = getLocalProjects();
+            const idx = projects.findIndex(p => p.id === currentLoadedProject.id);
+            if(idx !== -1) {
+                projects[idx] = currentLoadedProject;
+                saveLocalProjects(projects);
+            }
+        }
+
+        window.changeProject = function(name) {
+            if(window.projectsDatabase[name]) {
+                currentLoadedProject = window.projectsDatabase[name];
+                const wasFixed = enforceEntregaStructure(currentLoadedProject);
+                renderProjectData(currentLoadedProject);
+                switchView('evaluation');
+                if(wasFixed) { recalculateAndSave(); }
+            }
+        }
+
+        window.switchView = function(view) {
+            document.getElementById('view-home').classList.toggle('hidden', view !== 'home');
+            document.getElementById('view-evaluation').classList.toggle('hidden', view !== 'evaluation');
+            if(view === 'home') { resetAutoSlide(); document.getElementById('menu-evaluation').classList.remove('active'); } 
+            else { clearInterval(autoSlideInterval); document.getElementById('menu-evaluation').classList.add('active'); }
+        }
+
+        window.closeModal = function(id) { document.getElementById(id).style.display = 'none'; pendingAction = null; }
+        
+        window.renderProjectData = function(data) {
+            const currentProjectName = data.name; 
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = "";
+            const info = data.info || {};
+            document.getElementById('hdrProjectName').innerText = currentProjectName;
+            document.getElementById('hdrCostCenter').innerText = info.costCenter || "--";
+            document.getElementById('hdrManager').innerText = info.manager || "--";
+            document.getElementById('hdrPMO').innerText = info.pmo || "--";
+            let formattedDate = "--";
+            if(info.baseTime) { const parts = info.baseTime.split('-'); if(parts.length === 3) formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`; }
+            document.getElementById('hdrBaseStart').innerText = formattedDate;
+            let formattedEndDate = "--";
+            if(info.baseEndTime) { const parts = info.baseEndTime.split('-'); if(parts.length === 3) formattedEndDate = `${parts[2]}/${parts[1]}/${parts[0]}`; }
+            document.getElementById('hdrBaseEnd').innerText = formattedEndDate; 
+            document.getElementById('hdrBaseCost').innerText = info.baseCost || "R$ 0,00";
+
+            const homologacaoItems = [ "Cenário de testes", "Execução de testes", "Documento homologação", "Realização treinamento" ];
+            const protectedRows = [ "Defesa e priorização", "Elaboração DRN", "Aprovação e abertura do projeto", "Participação inceptions", "Aprovação histórias", "Homologação", "Cenário de testes", "Execução de testes", "Documento homologação", "Realização treinamento", "Participação status report", "Tomada de decisão" ];
+            const adherenceRows = [ "Defesa e priorização", "Elaboração DRN", "Aprovação e abertura do projeto", "Participação inceptions", "Aprovação histórias", "Homologação", "Realização treinamento", "Participação status report", "Tomada de decisão" ];
+            let idxStart = -1; let idxEnd = -1;
+            data.rows.forEach((r, idx) => { if (r.activity === "Participação status report") idxStart = idx; if (r.activity === "Tomada de decisão") idxEnd = idx; });
+
+            data.rows.forEach((row, rowIndex) => {
+                let tr = document.createElement('tr');
+                if (row.cat) {
+                    let tdCat = document.createElement('td'); 
+                    tdCat.className = "category-col"; 
+                    tdCat.rowSpan = row.rowspan; 
+                    tdCat.innerText = row.cat; 
+                    tr.appendChild(tdCat);
+                }
+                const cols = ['activity', 'weight', 'score', 'adh', 'time', 'bonus'];
+                cols.forEach((col) => {
+                    let td = document.createElement('td'); 
+                    if (col === 'time') {
+                        const select = document.createElement('select'); select.className = "time-select";
+                        const options = ["", "Sim", "Não", "ND"];
+                        options.forEach(opt => {
+                            const option = document.createElement('option'); option.value = opt; option.text = opt === "" ? "..." : opt;
+                            if (row.time === opt) option.selected = true; select.appendChild(option);
+                        });
+                        select.onchange = function() { updateTime(rowIndex, this.value); };
+                        if(row.time === 'Sim') select.style.color = 'var(--success)';
+                        if(row.time === 'Não') select.style.color = 'var(--danger)';
+                        td.appendChild(select);
+                    } else if (col === 'adh') {
+                        if (adherenceRows.includes(row.activity)) { td.innerText = calculateRowAdherence(row.weight, row.score); } 
+                        else { td.innerText = ""; td.className = "cell-locked"; }
+                    } else if (col === 'activity') {
+                        let textHtml = row[col];
+                        if (row.isBold) textHtml = `<b>${textHtml}</b>`;
+                        const isProtected = protectedRows.includes(row.activity);
+                        const deleteBtnHtml = isProtected ? '' : `<button class="mini-btn btn-del-mini" onclick="deleteRow(${rowIndex})" title="Del linha"><i class="fas fa-minus"></i></button>`;
+                        let showAdd = true;
+                        if (row.activity === "Homologação") showAdd = false;
+                        if (homologacaoItems.includes(row.activity)) showAdd = false;
+                        const finalAddBtn = showAdd ? `<button class="mini-btn btn-add-mini" onclick="addRow(${rowIndex})" title="Add linha"><i class="fas fa-plus"></i></button>` : '';
+                        let dateBtnHtml = '';
+                        if (rowIndex > idxStart && rowIndex < idxEnd) {
+                            dateBtnHtml = `<label class="mini-btn btn-cal-mini" title="Inserir Data" style="cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><input type="date" onchange="updateDateActivity(${rowIndex}, this.value)" style="opacity: 0; position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: pointer;"><i class="fas fa-calendar-alt" style="pointer-events: none;"></i></label>`;
+                        }
+                        textHtml += `<span class="row-controls" contenteditable="false">${dateBtnHtml}${finalAddBtn}${deleteBtnHtml}</span>`;
+                        td.innerHTML = textHtml;
+                        if (!isProtected) { td.contentEditable = "true"; td.onblur = function() { let clone = this.cloneNode(true); let controls = clone.querySelector('.row-controls'); if(controls) controls.remove(); updateCell(rowIndex, col, clone.innerText); }; } 
+                        else { td.contentEditable = "false"; }
+                        td.style.textAlign = "left";
+                    } else {
+                        const isInceptionRow = row.activity.startsWith("Inception ");
+                        const isStoryRow = row.activity.startsWith("História ");
+                        const isStatusRow = row.activity.startsWith("Status ");
+                        const isHomologacaoItem = homologacaoItems.includes(row.activity);
+                        const isStatusDateRow = rowIndex > idxStart && rowIndex < idxEnd;
+
+                        if ((isInceptionRow || isStoryRow || isHomologacaoItem || isStatusRow || isStatusDateRow) && col === 'score') {
+                                td.innerText = row.score;
+                                td.contentEditable = "true";
+                                td.onkeypress = function(e) { const allowedChars = /[0-9,]/; if (!allowedChars.test(e.key)) e.preventDefault(); if (e.key === ',' && this.innerText.includes(',')) e.preventDefault(); };
+                                td.onblur = function() { updateCell(rowIndex, col, this.innerText); };
+                        } else {
+                            if (col === 'weight') {
+                                const lockedWeights = [ "Participação inceptions", "Aprovação histórias", "Homologação", "Participação status report", "Defesa e priorização", "Elaboração DRN", "Aprovação e abertura do projeto", "Cenário de testes", "Execução de testes", "Documento homologação", "Realização treinamento" ];
+                                if (lockedWeights.includes(row.activity)) { td.innerText = row.weight; td.className = "cell-locked"; } 
+                                else { td.innerText = row[col] || ""; td.contentEditable = "true"; td.onkeypress = function(e) { const allowedChars = /[0-9,]/; if (!allowedChars.test(e.key)) e.preventDefault(); if (e.key === ',' && this.innerText.includes(',')) e.preventDefault(); }; td.onblur = function() { updateCell(rowIndex, col, this.innerText); }; }
+                            } else {
+                                td.innerText = row[col] || "";
+                                if (col === 'bonus') {
+                                    if(td.innerText === '0,06') { td.classList.add('text-green'); }
+                                    if (row.time === 'Sim') { td.contentEditable = "true"; td.onkeypress = function(e) { const allowedChars = /[0-9,]/; if (!allowedChars.test(e.key)) e.preventDefault(); if (e.key === ',' && this.innerText.includes(',')) e.preventDefault(); }; td.onblur = function() { updateCell(rowIndex, col, this.innerText); }; td.classList.remove('cell-locked'); } 
+                                    else { td.contentEditable = "false"; td.classList.add('cell-locked'); }
+                                } else if(col === 'score') {
+                                    if(td.innerText === '0,00' || td.innerText === '0') { td.classList.add('text-red'); }
+                                    const blockScoreEdit = [ "Participação inceptions", "Aprovação histórias", "Homologação", "Participação status report" ];
+                                    if (blockScoreEdit.includes(row.activity)) { td.innerText = row.score; td.className = "cell-locked"; td.contentEditable = "false"; } 
+                                    else { td.contentEditable = "true"; td.onkeypress = function(e) { const allowedChars = /[0-9,]/; if (!allowedChars.test(e.key)) e.preventDefault(); if (e.key === ',' && this.innerText.includes(',')) e.preventDefault(); }; td.onblur = function() { updateCell(rowIndex, col, this.innerText); }; }
+                                }
+                            }
+                        }
+                    }
+                    if (col === 'activity' && row.subrow) td.className = "row-subtotal";
+                    if (col === 'score' && row.scoreClass) td.className = row.scoreClass;
+                    if (col === 'bonus' && row.bonusClass) td.className += " " + row.bonusClass;
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+            
+            let totalBonusSum = 0;
+            data.rows.forEach(r => { let b = parseFloat((r.bonus || "0").replace(',', '.')); if(!isNaN(b)) totalBonusSum += b; });
+            let basePoints = parseFloat((data.total.points || "0").replace(',', '.'));
+            let finalTotal = basePoints + totalBonusSum;
+            const totalAdherence = calculateRowAdherence(data.total.weight, data.total.points);
+            let totalWeightVal = parseFloat(data.total.weight.replace(',', '.'));
+            let totalBonusAdherence = "";
+            if (totalWeightVal > 0) { totalBonusAdherence = Math.round((finalTotal / totalWeightVal) * 100) + "%"; }
+            const isTotalPointsZero = data.total.points === '0,00';
+            const totalPointsClass = isTotalPointsZero ? 'text-red' : '';
+            const trTotal1 = document.createElement('tr'); trTotal1.style.borderTop = "2px solid #333"; 
+            trTotal1.innerHTML = `<td></td><td style="text-align: right; font-weight: bold;">TOTAL</td><td style="font-weight: bold;">${data.total.weight}</td><td style="font-weight: bold;" class="${totalPointsClass}">${data.total.points}</td><td style="font-weight: bold;">${totalAdherence}</td><td></td><td></td>`; 
+            tbody.appendChild(trTotal1);
+            const finalTotalStr = finalTotal.toFixed(2).replace('.', ',');
+            const isFinalTotalZero = finalTotalStr === '0,00';
+            const finalTotalStyle = isFinalTotalZero ? 'color: var(--danger);' : 'color: var(--primary);';
+            const trTotal2 = document.createElement('tr'); trTotal2.style.backgroundColor = "#eff6ff"; 
+            trTotal2.innerHTML = `<td></td><td style="text-align: right; font-weight: 800; color: var(--primary);">TOTAL C/ BÔNUS</td><td></td><td style="font-weight: 800; font-size: 14px; ${finalTotalStyle}">${finalTotalStr}</td><td style="font-weight: 800; color: var(--primary);">${totalBonusAdherence}</td><td></td><td style="font-weight: bold; color: #555;">${totalBonusSum.toFixed(2).replace('.', ',')}</td>`;
+            tbody.appendChild(trTotal2);
+            updateCharts(data.charts);
+        }
+
+        function calculateRowAdherence(weightStr, scoreStr) {
+            if (!weightStr || !scoreStr) return "";
+            const weight = parseFloat(weightStr.replace(',', '.'));
+            const score = parseFloat(scoreStr.replace(',', '.'));
+            if (isNaN(weight) || isNaN(score) || weight === 0) return "";
+            return Math.round((score / weight) * 100) + "%"; 
+        }
+
+        const chartColors = ['#4f46e5', '#e5e7eb']; // Indigo vs Cinza
+        
+        function updateCharts(chartData) {
+            document.getElementById('valPlanejamento').innerText = chartData.plan + "%";
+            document.getElementById('valDesenvolvimento').innerText = chartData.dev + "%";
+            document.getElementById('valMonitoramento').innerText = chartData.mon + "%";
+            document.getElementById('valEntrega').innerText = chartData.ent + "%";
+            document.getElementById('valNota').innerText = chartData.note + "%";
+            updateSingleChart('chartPlanejamento', chartData.plan);
+            updateSingleChart('chartDesenvolvimento', chartData.dev);
+            updateSingleChart('chartMonitoramento', chartData.mon);
+            updateSingleChart('chartEntrega', chartData.ent);
+            updateSingleChart('chartNota', chartData.note);
+            updateTrafficLight(chartData.note);
+        }
+
+        function updateTrafficLight(score) {
+            const red = document.getElementById('lightRed');
+            const yellow = document.getElementById('lightYellow');
+            const green = document.getElementById('lightGreen');
+            red.classList.remove('active'); yellow.classList.remove('active'); green.classList.remove('active');
+            if (score <= 50) { red.classList.add('active'); } else if (score <= 80) { yellow.classList.add('active'); } else { green.classList.add('active'); }
+        }
+
+        function updateSingleChart(id, value) {
+            const canvasElement = document.getElementById(id); if (!canvasElement) return;
+            if (chartsInstances[id]) chartsInstances[id].destroy();
+            const ctx = canvasElement.getContext('2d');
+            chartsInstances[id] = new Chart(ctx, {
+                type: 'doughnut', data: { datasets: [{ data: [value, 100 - value], backgroundColor: chartColors, borderWidth: 0, hoverOffset: 4 }] },
+                options: { cutout: '75%', plugins: { legend: { display: false }, tooltip: { enabled: false } }, responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        window.moveSlide = function(n) { clearInterval(autoSlideInterval); const wrapper = document.getElementById('homeSlider'); const slides = document.querySelectorAll('.slide-item'); slideIndex += n; if (slideIndex >= slides.length) slideIndex = 0; if (slideIndex < 0) slideIndex = slides.length - 1; wrapper.style.transform = `translateX(-${slideIndex * 100}%)`; startAutoSlide(); }
+        window.jumpToSlide = function(index) { clearInterval(autoSlideInterval); switchView('home'); slideIndex = index; document.getElementById('homeSlider').style.transform = `translateX(-${slideIndex * 100}%)`; startAutoSlide(); }
+        function startAutoSlide() { clearInterval(autoSlideInterval); autoSlideInterval = setInterval(() => { window.moveSlide(1); }, 5000); }
+        window.resetAutoSlide = function() { clearInterval(autoSlideInterval); startAutoSlide(); }
+
+    </script>
+</body>
+</html>
